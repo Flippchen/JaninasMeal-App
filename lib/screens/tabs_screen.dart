@@ -51,9 +51,10 @@ class _TabsScreenState extends State<TabsScreen> {
       body: _pages![_selectedPageindex]['Page'],
       bottomNavigationBar: BottomNavigationBar(
         onTap: _selectPage,
-        backgroundColor: Theme.of(context).primaryColor,
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        unselectedItemColor: Colors.white,
+        selectedItemColor: Theme.of(context).colorScheme.secondary,
         currentIndex: _selectedPageindex,
-        selectedItemColor: Theme.of(context).accentColor,
         type: BottomNavigationBarType.shifting,
         items: [
           BottomNavigationBarItem(

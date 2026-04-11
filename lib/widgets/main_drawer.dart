@@ -30,7 +30,7 @@ class MainDrawer extends StatelessWidget {
             width: double.infinity,
             padding: EdgeInsets.all(15),
             alignment: Alignment.centerLeft,
-            color: Theme.of(context).accentColor,
+            color: Theme.of(context).colorScheme.secondary,
             child: TextButton(
               onLongPress: () {
                 showLoveDialog(context, "Ich liebe dich ❤️",

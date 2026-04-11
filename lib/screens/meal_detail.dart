@@ -52,7 +52,7 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
       margin: const EdgeInsets.symmetric(vertical: 10),
       child: Text(
         text,
-        style: Theme.of(context).textTheme.headline5,
+        style: Theme.of(context).textTheme.headlineMedium,
       ),
     );
   }
@@ -364,7 +364,7 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                     },
                     icon: Icon(
                       Icons.delete,
-                      color: Theme.of(context).errorColor,
+                      color: Theme.of(context).colorScheme.error,
                     ),
                     label: Text(
                       'Löschen',

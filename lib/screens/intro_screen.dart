@@ -116,7 +116,7 @@ class _IntroductionScreensState extends State<IntroductionScreens> {
           showDoneButton: true,
           showNextButton: true,
           showSkipButton: true,
-          isBottomSafeArea: true,
+          safeAreaList: const [false, false, false, true],
           skip: const Text("Skip",
               style: TextStyle(
                   fontWeight: FontWeight.w600,

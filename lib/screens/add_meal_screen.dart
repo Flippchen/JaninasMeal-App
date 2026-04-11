@@ -64,7 +64,7 @@ class AddMealsState extends State<AddMealsScreen> {
   void initState() {
     // ERROR means Add Mode
     if (widget.meal.id != "ERROR") {
-      // Bearbeitungsmodus
+      // Changing Mode
       mealId = widget.meal.id;
       title.text = widget.meal.title;
       imageUrl.text = widget.meal.imageUrl ?? "";
@@ -182,7 +182,7 @@ class AddMealsState extends State<AddMealsScreen> {
                 await saveImage(meal.id, stockImage);
               } else if (meal.imageUrl == null && imagebytes != null) {
                 await saveImage(meal.id, imagebytes);
-                print("Image saved");
+                print("Image saved successfully");
               }
               if (fav) {
                 favCreation = await addMealsFavorite(meal);
@@ -331,7 +331,7 @@ class AddMealsState extends State<AddMealsScreen> {
                         child: imagebytes != null
                             ? ElevatedButton(
                                 style: ElevatedButton.styleFrom(
-                                  primary: Colors.red,
+                                  backgroundColor: Colors.red,
                                 ),
                                 onPressed: () {
                                   setState(() {

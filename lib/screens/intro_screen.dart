@@ -1,161 +1,143 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:introduction_screen/introduction_screen.dart';
-import 'package:meal_app_flutter/main.dart';
-import 'package:meal_app_flutter/screens/category_screen.dart';
-import 'package:meal_app_flutter/screens/tabs_screen.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import 'category_meals_screen.dart';
+import '../data/meal_store.dart';
 
-/// This is the Screen which will show on the first ever startup of the app.
-class IntroductionScreens extends StatefulWidget {
-  static const routeName = '/intro';
-  const IntroductionScreens({Key? key}) : super(key: key);
-
-  @override
-  State<IntroductionScreens> createState() => _IntroductionScreensState();
+class _IntroPage {
+  final IconData icon;
+  final String title, text;
+  const _IntroPage(this.icon, this.title, this.text);
 }
 
-/// This is the state of the IntroductionScreens class.
-class _IntroductionScreensState extends State<IntroductionScreens> {
+const _pages = [
+  _IntroPage(Icons.restaurant_menu, 'Janinas Kochbuch',
+      'Eine einfache App, um deine Rezepte zu digitalisieren und neue Rezepte zu entdecken.'),
+  _IntroPage(Icons.auto_awesome, 'Was kannst du machen?',
+      'Erstelle Rezepte mit eigenem Foto, bearbeite und sortiere sie in Kategorien, '
+          'filtere nach deiner Ernährung und importiere Rezepte direkt aus dem Internet.'),
+  _IntroPage(Icons.favorite, 'Deine ersten Schritte',
+      'Erstelle ein Rezept, koche es nach und genieße das Essen.\n\nHab viel Spaß! 🎉'),
+];
+
+/// Onboarding shown on the very first start (and from the drawer).
+class IntroScreen extends StatefulWidget {
+  const IntroScreen({super.key, this.replay = false});
+
+  /// True when opened from the menu: finishing just closes the screen.
+  final bool replay;
+
+  @override
+  State<IntroScreen> createState() => _IntroScreenState();
+}
+
+class _IntroScreenState extends State<IntroScreen> {
+  final _controller = PageController();
+  int _page = 0;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _finish() async {
+    if (widget.replay) {
+      Navigator.of(context).pop();
+    } else {
+      await MealStoreScope.read(context).completeIntro();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      home: IntroductionScreen(
-          globalBackgroundColor: Colors.lightGreen,
-          pages: [
-            PageViewModel(
-              titleWidget: const Text(
-                "Janinas Kochbuch",
-                style: TextStyle(
-                    color: Colors.amber,
-                    fontSize: 50,
-                    fontWeight: FontWeight.bold),
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final last = _page == _pages.length - 1;
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            Align(
+              alignment: Alignment.centerRight,
+              child: AnimatedOpacity(
+                opacity: last ? 0 : 1,
+                duration: const Duration(milliseconds: 200),
+                child: TextButton(
+                  onPressed: last ? null : _finish,
+                  child: const Text('Überspringen'),
+                ),
               ),
-              bodyWidget: Column(
-                children: const [
-                  SizedBox(
-                    height: 100,
-                  ),
-                  Text(
-                    'Janinas Kochbuch ist eine einfache App, um seine Rezepte zu digitalisieren und neue Rezepte hinzuzufügen.',
-                    style: TextStyle(
-                        color: Colors.orange,
-                        fontSize: 30,
-                        fontWeight: FontWeight.bold),
-                  ),
-                ],
-              ),
-              decoration: getPageDecoration(),
             ),
-            PageViewModel(
-              titleWidget: const Text(
-                "Was kannst du mit Janinas Kochbuch machen?",
-                style: TextStyle(
-                    color: Color(0xfb589a07),
-                    fontSize: 40,
-                    fontWeight: FontWeight.bold),
+            Expanded(
+              child: PageView.builder(
+                controller: _controller,
+                itemCount: _pages.length,
+                onPageChanged: (p) => setState(() => _page = p),
+                itemBuilder: (context, i) {
+                  final page = _pages[i];
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+                    child: Column(
+                      children: [
+                        Container(
+                          width: 160,
+                          height: 160,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(
+                              colors: [scheme.primaryContainer, scheme.tertiaryContainer],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                          ),
+                          child: Icon(page.icon, size: 80, color: scheme.primary),
+                        ),
+                        const SizedBox(height: 40),
+                        Text(
+                          page.title,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: scheme.primary,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Text(page.text,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.titleMedium?.copyWith(height: 1.5)),
+                      ],
+                    ),
+                  );
+                },
               ),
-              bodyWidget: Column(
-                children: const [
-                  SizedBox(
-                    height: 100,
-                  ),
-                  Text(
-                    'Erstelle neue Rezepte und gebe diesen ein Bild zum personalisieren.\n\nBearbeite oder lösche vorhandene Rezepte\n\nFilter deine Rezepte nach Kategorien und eigenen Präferenzen\n\nImportiere Rezepte direkt von Zucker&Jagdwurst\n\nSichere deine Rezepte ab, damit du immer ein Backup hast',
-                    style: TextStyle(
-                        color: Color(0xff05936f),
-                        fontSize: 26,
-                        fontWeight: FontWeight.bold),
-                  ),
-                ],
-              ),
-              //getPageDecoration, a method to customise the page style
-              decoration: getPageDecoration(),
             ),
-            PageViewModel(
-              titleWidget: const Text(
-                "Deine ersten Schritte",
-                style: TextStyle(
-                    color: Color(0xffb8c400),
-                    fontSize: 40,
-                    fontWeight: FontWeight.bold),
-              ),
-              bodyWidget: Column(
-                children: const [
-                  SizedBox(
-                    height: 100,
-                  ),
-                  Text(
-                    'Erstelle ein Rezept\n\nKoche es nach\n\nGenieße das Essen\n\nHab viel Spaß! 🎉',
-                    style: TextStyle(
-                        color: Color(0xffde960d),
-                        fontSize: 35,
-                        fontWeight: FontWeight.bold),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+              child: Row(
+                children: [
+                  for (var i = 0; i < _pages.length; i++)
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      margin: const EdgeInsets.only(right: 6),
+                      width: i == _page ? 24 : 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: i == _page ? scheme.primary : scheme.outlineVariant,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  const Spacer(),
+                  FilledButton(
+                    onPressed: last
+                        ? _finish
+                        : () => _controller.nextPage(
+                            duration: const Duration(milliseconds: 300), curve: Curves.easeOut),
+                    child: Text(last ? 'Los geht\'s' : 'Weiter'),
                   ),
                 ],
               ),
-              //getPageDecoration, a method to customise the page style
-              decoration: getPageDecoration(),
             ),
           ],
-
-          /// This is the method which will be called when the user clicks on the done button. It will trigger the SharedPreferences to set the isInit value to true and then it will navigate to the FeedPage.
-          onDone: () async {
-            final prefs = await SharedPreferences.getInstance();
-            await prefs.setBool('isInit', true);
-            setState(() {
-              Navigator.of(context)
-                  .push(MaterialPageRoute(builder: (context) => TabsScreen()));
-            });
-          },
-          //ClampingScrollPhysics prevent the scroll offset from exceeding the bounds of the content.
-          scrollPhysics: const ClampingScrollPhysics(),
-          showDoneButton: true,
-          showNextButton: true,
-          showSkipButton: true,
-          safeAreaList: const [false, false, false, true],
-          skip: const Text("Skip",
-              style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black,
-                  fontSize: 20)),
-          next: const Icon(
-            Icons.forward,
-            color: Colors.black,
-            size: 30,
-          ),
-          done: const Text("Fertig",
-              style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black,
-                  fontSize: 20)),
-          dotsDecorator: getDotsDecorator()),
-    );
-  }
-
-  /// Method to customise the page style
-  PageDecoration getPageDecoration() {
-    return const PageDecoration(
-      imagePadding: EdgeInsets.only(top: 120),
-      pageColor: Color.fromRGBO(255, 254, 229, 1),
-      bodyPadding: EdgeInsets.only(top: 8, left: 20, right: 20),
-      titlePadding: EdgeInsets.only(top: 50),
-      bodyTextStyle: TextStyle(color: Colors.black54, fontSize: 15),
-    );
-  }
-
-  /// Method to customize the dots style
-  DotsDecorator getDotsDecorator() {
-    return const DotsDecorator(
-      spacing: EdgeInsets.symmetric(horizontal: 2),
-      activeColor: Colors.black,
-      color: Colors.grey,
-      activeSize: Size(15, 10),
-      activeShape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(25.0)),
+        ),
       ),
     );
   }

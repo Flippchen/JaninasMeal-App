@@ -1,131 +1,62 @@
 import 'package:flutter/material.dart';
-import 'package:meal_app_flutter/widgets/main_drawer.dart';
 
-class FiltersScreen extends StatefulWidget {
-  static const routeName = '/filters';
+import '../data/meal_store.dart';
 
-  final Function saveFilters;
-  final Map<String, bool> currentFilters;
+class FiltersScreen extends StatelessWidget {
+  const FiltersScreen({super.key});
 
-  FiltersScreen(this.saveFilters, this.currentFilters);
-
-  @override
-  State<FiltersScreen> createState() => _FiltersScreenState();
-}
-
-class _FiltersScreenState extends State<FiltersScreen> {
-  var _glutenFree = false;
-  var _lactoseFree = false;
-  var _vegetarian = false;
-  var _vegan = false;
-
-  @override
-  initState() {
-    _glutenFree = widget.currentFilters['gluten'] ?? false;
-    _lactoseFree = widget.currentFilters['lactose'] ?? false;
-    _vegetarian = widget.currentFilters['vegetarian'] ?? false;
-    _vegan = widget.currentFilters['vegan'] ?? false;
-    super.initState();
-  }
-
-  Widget _buildSwitchListTile(
-    String title,
-    String description,
-    bool currentValue,
-    Function(bool) updateValue,
-  ) {
-    return SwitchListTile(
-      title: Text(title),
-      value: currentValue,
-      subtitle: Text(description),
-      onChanged: updateValue,
-    );
-  }
+  static Future<void> open(BuildContext context) => Navigator.of(context)
+      .push(MaterialPageRoute(builder: (_) => const FiltersScreen()));
 
   @override
   Widget build(BuildContext context) {
+    final store = MealStoreScope.of(context);
+    final f = store.filters;
+    final theme = Theme.of(context);
+    Widget tile(String title, String subtitle, IconData icon, bool value,
+            MealFilters Function(bool) update) =>
+        SwitchListTile(
+          secondary: Icon(icon),
+          title: Text(title),
+          subtitle: Text(subtitle),
+          value: value,
+          onChanged: (v) => store.setFilters(update(v)),
+        );
     return Scaffold(
       appBar: AppBar(
-        title: Text('Meine Filter'),
+        title: const Text('Filter'),
         actions: [
-          IconButton(
-              icon: Icon(
-                Icons.save,
-                color: Colors.white,
-              ),
-              onPressed: () {
-                final _selectedFilters = {
-                  'gluten': _glutenFree,
-                  'lactose': _lactoseFree,
-                  'vegetarian': _vegetarian,
-                  'vegan': _vegan,
-                };
-                widget.saveFilters(_selectedFilters);
-              })
+          if (f.activeCount > 0)
+            TextButton(
+              onPressed: () => store.setFilters(MealFilters.none),
+              child: const Text('Zurücksetzen'),
+            ),
         ],
       ),
-      drawer: MainDrawer(),
-      body: Column(
+      body: ListView(
         children: [
-          Container(
-            padding: EdgeInsets.all(20),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
             child: Text(
-              'Passe deine Mahlzeitenauswahl an',
-              style: Theme.of(context).textTheme.headline6,
+              'Zeige nur Rezepte, die zu deiner Ernährung passen. '
+              'Änderungen werden sofort gespeichert.',
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ),
-          Expanded(
-            child: ListView(
-              children: [
-                _buildSwitchListTile(
-                  'Glutenfrei',
-                  'Nur glutenfreie Mahlzeiten anzeigen',
-                  _glutenFree,
-                  (newValue) {
-                    setState(
-                      () {
-                        _glutenFree = newValue;
-                      },
-                    );
-                  },
-                ),
-                _buildSwitchListTile(
-                  'Laktosefrei',
-                  'Nur laktosefreie Mahlzeiten anzeigen',
-                  _lactoseFree,
-                  (newValue) {
-                    setState(
-                      () {
-                        _lactoseFree = newValue;
-                      },
-                    );
-                  },
-                ),
-                _buildSwitchListTile(
-                  'Vegetarisch',
-                  'Nur vegetarische Mahlzeiten anzeigen',
-                  _vegetarian,
-                  (newValue) {
-                    setState(
-                      () {
-                        _vegetarian = newValue;
-                      },
-                    );
-                  },
-                ),
-                _buildSwitchListTile(
-                  'Vegan',
-                  'Nur vegane Mahlzeiten anzeigen',
-                  _vegan,
-                  (newValue) {
-                    setState(
-                      () {
-                        _vegan = newValue;
-                      },
-                    );
-                  },
-                ),
-              ],
+          tile('Glutenfrei', 'Nur glutenfreie Rezepte anzeigen', Icons.grain, f.glutenFree,
+              (v) => f.copyWith(glutenFree: v)),
+          tile('Laktosefrei', 'Nur laktosefreie Rezepte anzeigen', Icons.local_drink_outlined,
+              f.lactoseFree, (v) => f.copyWith(lactoseFree: v)),
+          tile('Vegetarisch', 'Nur vegetarische Rezepte anzeigen', Icons.eco_outlined,
+              f.vegetarian, (v) => f.copyWith(vegetarian: v)),
+          tile('Vegan', 'Nur vegane Rezepte anzeigen', Icons.eco, f.vegan,
+              (v) => f.copyWith(vegan: v)),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Text(
+              '${store.visibleMeals.length} von ${store.allMeals.length} Rezepten werden angezeigt.',
+              style: theme.textTheme.labelLarge,
             ),
           ),
         ],

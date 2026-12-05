@@ -14,11 +14,22 @@ Welcome to JaninasMeal-App, a sleek and user-friendly recipe management app buil
 
 ## ✨ Features
 
-- **Filter Recipes**: Effortlessly discover recipes by filtering according to categories, allergies, or preferences.
-- **Detailed Recipe Information**: Access comprehensive recipe details, including ingredients, step-by-step instructions, cooking time, difficulty level, and more.
-- **Favorites**: Save your favorite recipes for quick access whenever inspiration strikes.
-- **Personalize**: Create, edit, and delete your own recipes to build your unique collection.
-- **Import Recipes**: Add recipes directly from a web link, including popular sites like Zuckerbrot & Jagdwurst.
+- **Categories, all recipes & favourites**: Browse by category (with recipe counts), search all recipes by title or ingredient and sort them.
+- **Filter Recipes**: Show only gluten-free, lactose-free, vegetarian or vegan recipes.
+- **Cooking mode**: Tick off ingredients and steps while cooking, copy a recipe as text.
+- **Personalize**: Create, edit and delete your own recipes with photos from the gallery or camera; paste whole ingredient lists at once and reorder steps.
+- **Import Recipes**: Add recipes directly from a web link – Zucker & Jagdwurst and most other recipe sites (schema.org recipe data).
+- **Backup & restore**: Save all recipes to a file anywhere (e.g. Downloads or Google Drive) and restore them by merging or replacing.
+- **Dark mode** following the system setting.
+
+## 🧪 Development
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter build appbundle   # needs android/key.properties for a Play-ready signature
+```
 
 ## 📲 Download
 
